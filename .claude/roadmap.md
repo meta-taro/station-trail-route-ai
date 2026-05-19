@@ -2,14 +2,15 @@
 
 学習・検証目的でのフェーズ計画。各フェーズはテスト可能・レビュー可能な最小単位に切る。
 
-## Phase 0: 初期セットアップ (進行中)
+## Phase 0: 初期セットアップ (完了 2026-05-19)
 
 - [x] LICENSE
 - [x] CLAUDE.md (AI エージェント規約)
 - [x] .claude/ ディレクトリ (project-status / roadmap / decisions / issues)
-- [ ] README.md (プロジェクト概要・アーキテクチャ・技術スタック)
-- [ ] docs/architecture.md (詳細なアーキテクチャ図とデータフロー)
-- [ ] .gitignore
+- [x] README.md (プロジェクト概要・アーキテクチャ・技術スタック)
+- [x] docs/architecture.md (詳細なアーキテクチャ図とデータフロー)
+- [x] .gitignore
+- [x] .gitattributes (改行コード LF 固定)
 
 ## Phase 1: モノレポ基盤
 

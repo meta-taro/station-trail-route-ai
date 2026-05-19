@@ -4,30 +4,50 @@
 
 ## 現在のフェーズ
 
-**Phase 0: 初期セットアップ** (進行中)
+**Phase 1: モノレポ基盤** (未着手)
+
+Phase 0 (初期セットアップ) は 2026-05-19 に完了。
 
 ## 完了
+
+### Phase 0: 初期セットアップ (完了 2026-05-19)
 
 - [x] LICENSE (MIT)
 - [x] CLAUDE.md (AI エージェント規約)
 - [x] .claude/project-status.md (本ファイル)
 - [x] .claude/roadmap.md (フェーズ計画)
-- [x] .claude/decisions.md (技術選定記録)
-- [x] .claude/issues/001-initial-setup.md (最初の Issue)
+- [x] .claude/decisions.md (技術選定記録、DEC-001 〜 DEC-011)
+- [x] .claude/issues/001-initial-setup.md (Issue 001)
+- [x] .claude/issues/002-phase-0-docs.md (Issue 002)
+- [x] .gitignore
+- [x] .gitattributes
+- [x] README.md
+- [x] docs/architecture.md
 
-## 次に行うこと
+## 次に行うこと (Phase 1: モノレポ基盤)
 
-- [ ] README.md の作成 (アーキテクチャ概要・技術スタック・データ基盤・LLM 戦略)
-- [ ] docs/architecture.md の作成 (詳細なアーキテクチャ図とデータフロー)
-- [ ] .gitignore の追加
+- [ ] ディレクトリ構造の確定 (`frontend/` / `edge/` / `backend/` / `docs/`)
+- [ ] pnpm workspace 設定 (frontend / edge)
+- [ ] Python (backend) のパッケージマネージャ選定と pyproject.toml
+- [ ] husky + lint-staged による pre-commit hook
+- [ ] GitHub Actions の最小 CI (lint / typecheck / test)
+
+Phase 1 着手前に確認したい事項:
+
+- 着手順序 (backend スケルトンから / インフラ整備から)
+- Python パッケージマネージャの選定 (uv / poetry / pdm / rye のいずれか)
+- CI のホスティング (GitHub Actions で確定するか)
+- frontend / edge へのヘキサゴナル原則適用範囲 (DEC-011 の保留事項)
+- ブランチ運用 (Git Flow ベース? feature/* → develop → main のフロー想定?)
 
 ## 既知の未確定事項
 
-- ベクトル検索 (pgvector / OpenSearch KNN) — `decisions.md` DEC-005
-- Mistral ローカル実行環境 — `decisions.md` DEC-007
-- OpenSearch ホスティング — `decisions.md` DEC-004
-- Redis ホスティング — `decisions.md` DEC-003
-- Python パッケージマネージャ — `CLAUDE.md` 該当セクション
+- ベクトル検索 (pgvector / OpenSearch KNN) — `decisions.md` DEC-005、Phase 2 で確定
+- Mistral ローカル実行環境 — `decisions.md` DEC-007、Phase 2 で確定
+- OpenSearch ホスティング — `decisions.md` DEC-004、Phase 5 で確定
+- Redis ホスティング — `decisions.md` DEC-003、Phase 3 で確定
+- Python パッケージマネージャ — Phase 1 で確定
+- frontend / edge へのヘキサゴナル原則適用範囲 — Phase 1 で確定
 
 ## 注意点
 
