@@ -1,0 +1,84 @@
+# Technical Decisions
+
+技術選定と設計判断の記録。追記は自由、既存決定の改変は事前確認が必要。
+
+## DEC-001: パッケージマネージャ (Node.js) = pnpm
+
+- **選定**: pnpm
+- **却下**: npm, yarn (classic)
+- **理由**:
+  - ディスク効率と install 速度
+  - monorepo との相性
+  - lockfile による依存固定
+  - `packageManager` フィールドで corepack 経由のバージョン固定が可能
+- **日付**: 2026-05-19
+
+## DEC-002: OLTP メイン DB = Turso / libSQL
+
+- **選定**: Turso (libSQL)
+- **却下**: Cloudflare D1, Supabase PostgreSQL
+- **理由**:
+  - Cloudflare Workers との親和性
+  - 軽量・高速なトランザクション処理
+  - SQLite 系の運用容易性
+- **未解決**: pgvector を採用する場合は Postgres が別途必要になり Turso と二系統運用になる。`DEC-005` で対応方針を決める。
+- **日付**: 2026-05-19
+
+## DEC-003: キャッシュ / レート制限 = Redis
+
+- **選定**: Redis
+- **用途**: レスポンスキャッシュ / レート制限 / セッション・一時データ管理
+- **未確定**: ホスティング (Cloudflare Workers から触る場合は Upstash Redis REST が候補)
+- **日付**: 2026-05-19
+
+## DEC-004: 全文・条件検索 = OpenSearch
+
+- **選定**: OpenSearch
+- **却下**: Elasticsearch, Meilisearch, Typesense
+- **理由**:
+  - 全文検索 (名称 / エリア / 特徴)
+  - 条件検索 (距離 / 標高差 / カテゴリ)
+  - スコアリング・ランキング
+  - KNN 検索によりベクトル検索の兼用が可能 (`DEC-005` 参照)
+- **未確定**: ホスティング (AWS OpenSearch Service / Bonsai / セルフホスト)
+- **日付**: 2026-05-19
+
+## DEC-005: ベクトル検索 = 未確定 (pgvector または OpenSearch KNN)
+
+- **候補 A**: pgvector (Postgres を別途運用、Turso と二系統)
+- **候補 B**: OpenSearch KNN (検索系を OpenSearch に一本化)
+- **判断保留理由**: Phase 2 (RAG 最小パイプライン) で実装方針を確定する。学習目的を踏まえ、両方を試す可能性も残す。
+- **日付**: 2026-05-19
+
+## DEC-006: 分析・バッチ処理 = DuckDB
+
+- **選定**: DuckDB
+- **用途**: ログ集計、CSV / Parquet 処理、分析クエリ
+- **方針**: 本番リクエストパスには出さず、バッチ・分析専用とする。
+- **日付**: 2026-05-19
+
+## DEC-007: LLM 抽象化 = LangChain BaseChatModel
+
+- **選定**: LangChain の `BaseChatModel` 抽象を基盤とし、プロバイダを差し替え可能にする。
+- **対象プロバイダ**: Mistral (ローカル / 開発)、Llama (差し替え検証)、Claude、OpenAI
+- **未確定**: Mistral ローカル実行環境 (Ollama / vLLM / llama.cpp)
+- **方針**: 抽象化レイヤでは「ストリーミング・tool calling・JSON モード」の最小公倍数のみを使用する。
+- **日付**: 2026-05-19
+
+## DEC-008: エージェント基盤 = LangGraph
+
+- **選定**: LangGraph
+- **理由**: ツール呼び出しを含むマルチステップエージェントフローを構築するため。
+- **日付**: 2026-05-19
+
+## DEC-009: Frontend スタック = Next.js + TypeScript + Tailwind
+
+- **選定**: Next.js (App Router 想定), TypeScript, Tailwind CSS
+- **理由**: モダンかつ実務的。Edge API (Hono / Workers) との接続が想定範囲。
+- **日付**: 2026-05-19
+
+## DEC-010: Edge API スタック = Hono on Cloudflare Workers
+
+- **選定**: Hono + Cloudflare Workers
+- **理由**: 軽量、エッジ実行、Turso との親和性。
+- **日付**: 2026-05-19
