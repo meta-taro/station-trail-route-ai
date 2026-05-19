@@ -1,0 +1,10 @@
+# pnpm workspace 設定
+#
+# JavaScript / TypeScript の subproject だけを workspace 対象にする。
+# - frontend: Next.js アプリ
+# - edge:     Cloudflare Workers (Hono)
+#
+# backend は Python なので workspace には含めない (uv で別途管理する。詳細は backend/pyproject.toml)。
+packages:
+  - "frontend"
+  - "edge"

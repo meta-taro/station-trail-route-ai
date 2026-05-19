@@ -10,7 +10,7 @@ DEC-012 (Git Flow + ハイブリッド戦略 D) に従い、本 Issue で扱う�
 
 ### develop 直 commit (本 Issue)
 
-- [ ] root `package.json` + `pnpm-workspace.yaml` + `.npmrc` を追加し、pnpm を corepack 経由で固定
+- [x] root `package.json` + `pnpm-workspace.yaml` + `.npmrc` を追加し、pnpm を corepack 経由で固定
 - [ ] Biome を導入 (`biome.json` + devDependency)。frontend / edge / docs 配下を対象、backend (Python) は除外
 - [ ] husky + lint-staged + commitlint を導入し、pre-commit / commit-msg hook を有効化
 - [ ] GitHub Actions の最小 CI (`.github/workflows/ci.yml`) を追加 (lint / typecheck / test の足場、各ジョブは初期は空でも可)
@@ -42,3 +42,4 @@ pnpm biome check .
 ## 作業ログ
 
 - 2026-05-19: Issue 起票。Phase 1 インフラ整備を develop 上で開始する。
+- 2026-05-19: pnpm workspace + corepack 固定を追加 (`package.json` / `pnpm-workspace.yaml` / `.npmrc` / `pnpm-lock.yaml`)。

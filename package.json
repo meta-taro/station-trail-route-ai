@@ -1,0 +1,24 @@
+{
+  "name": "station-trail-route-ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Concierge Platform (RAG x LLM x Multi-Storage) - public learning monorepo.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.1.1",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test"
+  },
+  "devDependencies": {},
+  "pnpm": {
+    "onlyBuiltDependencies": [],
+    "minimumReleaseAge": 1440
+  }
+}
