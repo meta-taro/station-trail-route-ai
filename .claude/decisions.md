@@ -123,3 +123,139 @@
   - `adapters/outbound` は Testcontainers 等で実依存に近い結合テスト。
   - `adapters/inbound` は FastAPI TestClient による API 結合テスト。
 - **日付**: 2026-05-19
+
+## DEC-012: ブランチ運用 = Git Flow + PR-based develop→main
+
+- **基本フロー**: `feature/*` → `develop` → `main`
+- **マージ規則**:
+  - `feature/* → develop`: 直接マージ可 (規模が小さい変更の場合)
+  - **`develop → main`: 必ず PR を経由する**
+- **CI/CD 想定**:
+  - `develop` への push → staging 環境へ自動デプロイ
+  - `main` への push (PR マージ起点) → 本番環境へ自動デプロイ
+- **AI の責務**:
+  - commit は `develop` または `feature/*` ブランチで行う。
+  - push は人間が行う (CLAUDE.md Git Rules と一致)。
+- **日付**: 2026-05-19
+
+## DEC-013: Python パッケージマネージャ = uv
+
+- **選定**: uv (Astral 製)
+- **却下**:
+  - poetry: 成熟しているが momentum 鈍化、依存数も多い
+  - pdm: PEP 準拠だがコミュニティ規模が小さい
+  - rye: uv に開発リソースが統合済み
+  - pip + venv: lockfile が標準でなく依存固定が弱い
+- **理由**:
+  - Rust 実装で install / resolve が高速
+  - Ruff (Astral 製) とのエコシステム統一感
+  - 2025 年以降の標準候補として急成長中
+  - `pyproject.toml` (PEP 621) + `uv.lock` で再現性を担保
+  - サプライチェーン観点で信頼性が高い (Astral によるメンテナンス)
+- **運用**:
+  - 依存セットアップ: `uv sync`
+  - スクリプト実行: `uv run <cmd>`
+  - CI: `uv sync --frozen` でロック固定
+- **日付**: 2026-05-19
+
+## DEC-014: アーキテクチャ適用範囲 (全レイヤ)
+
+各サブプロジェクトに適用するアーキテクチャパターン:
+
+- **backend (FastAPI)**: Hexagonal (Ports & Adapters) + DDD タクティカル (DEC-011 既決)
+- **frontend (Next.js)**: **Feature-Sliced Design (FSD)**
+  - 階層: `app / pages / widgets / features / entities / shared`
+  - 上位 → 下位の一方向依存。下位から上位は参照禁止。
+  - features 同士の直接参照を禁止し、`shared` / `entities` 経由で連携する。
+  - React/Next.js コミュニティで 2024 年以降標準化が進む構造。
+- **edge (Hono on Workers)**: **軽量レイヤ構造**
+  - 階層: `routes / middleware / services / clients`
+  - Edge は backend への薄いプロキシ層なのでフル Hexagonal は過剰。
+  - 副作用 (Turso / Redis / Workers KV 直アクセス) は `services` 層に隔離する。
+- **理由**: 学習価値と複雑度のバランスをレイヤ特性に合わせて調整。backend は変更頻度と差し替え要件が高い (LLM とストレージが複数) のでフル装備、edge は薄く保つ。
+- **日付**: 2026-05-19
+
+## DEC-015: TS/JS lint + format = Biome
+
+- **選定**: Biome
+- **却下**: ESLint + Prettier + 各種プラグイン群
+- **理由**:
+  - Rust 実装で高速 (ESLint 比で数十倍)
+  - lint + format を 1 ツールに統合
+  - 依存パッケージ数を大幅削減 (ESLint + Prettier + plugins の数十依存を Biome 1 つに集約)
+  - サプライチェーンリスクの低減
+  - 設定の単純化 (`biome.json` 一枚)
+- **留意点**: 一部 ESLint 互換ルールは未対応。必要に応じて ESLint を併用する余地は残すが、デフォルトは Biome のみ。
+- **日付**: 2026-05-19
+
+## DEC-016: TS テストランナー = Vitest
+
+- **選定**: Vitest
+- **却下**: Jest
+- **理由**:
+  - ESM ネイティブ (Jest の ESM サポートは不安定)
+  - Vite ベースで Next.js 開発と親和性が高い
+  - 起動が高速、watch モードの精度が高い
+  - React Testing Library とそのまま組み合わせ可能
+- **適用範囲**: frontend / edge の両方で標準テストランナー
+- **日付**: 2026-05-19
+
+## DEC-017: 境界バリデーション = Zod (TS) / Pydantic v2 (Python)
+
+- **選定**:
+  - TypeScript: **Zod**
+  - Python: **Pydantic v2** (FastAPI 標準のため実質決定済み)
+- **適用範囲**:
+  - API リクエスト / レスポンス
+  - 環境変数
+  - 外部入力 (CLI 引数、ユーザー入力、フォーム)
+  - LLM 出力 (構造化 JSON の検証)
+- **理由**:
+  - 型システム (TS / mypy) は静的、Zod / Pydantic は実行時。両者を組み合わせて境界での安全性を担保する。
+  - Zod は TS の事実上の標準。
+  - Pydantic v2 は Rust コアで高速。
+- **日付**: 2026-05-19
+
+## DEC-018: 型共有 = OpenAPI スキーマ駆動
+
+- **選定**: FastAPI が自動生成する OpenAPI スキーマを源泉とし、`openapi-typescript` で TS 型を生成。
+- **フロー**:
+  1. backend (FastAPI) が Pydantic モデルから OpenAPI スキーマを自動生成。
+  2. `openapi-typescript` を実行して TS 型ファイルを生成。
+  3. frontend / edge は生成された型をインポートして使用。
+- **理由**:
+  - backend を Single Source of Truth に固定。
+  - API 仕様変更時の型同期を自動化。
+  - 手動の二重定義による型ドリフトを排除。
+- **未確定**: 型ファイルを CI で生成して PR に含めるか、ビルド時に毎回生成するか — Phase 3 (Edge API) で確定。
+- **日付**: 2026-05-19
+
+## DEC-019: エラーハンドリング = Result 型 (境界部分のみ)
+
+- **選定**:
+  - TypeScript: **neverthrow** (`Result<T, E>` 型)
+  - Python: **returns** ライブラリ または同等の自前 `Result` 型
+- **適用範囲 (境界部分のみ)**:
+  - API エンドポイント (controller 層)
+  - Use Case 層の戻り値
+  - 外部呼び出しの結果 (LLM 呼び出し / 外部 API / 永続化操作)
+- **適用外**:
+  - domain 層の内部ロジック (例外で OK)
+  - スクリプト / バッチ処理 (例外伝搬で OK)
+- **理由**:
+  - 例外より明示的なエラーハンドリングが可能。
+  - 型システムで「エラーケースを忘れた」状態を静的に検出できる。
+  - 全層強制はコストが大きいため、境界に限定する。
+- **日付**: 2026-05-19
+
+## DEC-020: 構造化ロギング = structlog (Python) / pino (Node)
+
+- **選定**:
+  - Python: **structlog**
+  - Node (frontend / edge): **pino**
+- **方針**:
+  - すべてのログを構造化 JSON で出力する。
+  - トレース ID をリクエスト全体で伝搬する。
+  - ローカル開発時は人間可読フォーマット、本番は JSON 出力 (環境変数で切替)。
+- **導入タイミング**: Phase 5 (マルチストレージ統合) で観測性が必要になるため、それまでに整備する。
+- **日付**: 2026-05-19
