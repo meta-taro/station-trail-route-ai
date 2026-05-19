@@ -1,0 +1,44 @@
+# 003: Phase 1 モノレポ基盤 (インフラ整備)
+
+## 目的
+
+モノレポとしての足場 (pnpm workspace / Biome / pre-commit hook / CI) を `develop` 上に直接整備し、後続の subproject scaffolding (backend / frontend / edge) を feature ブランチで進められる状態にする。
+
+DEC-012 (Git Flow + ハイブリッド戦略 D) に従い、本 Issue で扱うインフラ系の変更は `develop` 直 commit、subproject scaffolding は別 Issue で `feature/*` ブランチを切って PR 経由で develop にマージする。
+
+## 作業内容
+
+### develop 直 commit (本 Issue)
+
+- [ ] root `package.json` + `pnpm-workspace.yaml` + `.npmrc` を追加し、pnpm を corepack 経由で固定
+- [ ] Biome を導入 (`biome.json` + devDependency)。frontend / edge / docs 配下を対象、backend (Python) は除外
+- [ ] husky + lint-staged + commitlint を導入し、pre-commit / commit-msg hook を有効化
+- [ ] GitHub Actions の最小 CI (`.github/workflows/ci.yml`) を追加 (lint / typecheck / test の足場、各ジョブは初期は空でも可)
+
+### feature ブランチ (別 Issue で扱う)
+
+- backend: `pyproject.toml` (uv) + Hexagonal 雛形 + pytest + ruff + mypy
+- frontend: Next.js + Vitest + FSD 雛形
+- edge: Hono on Cloudflare Workers + Vitest
+
+## 完了条件
+
+- `corepack enable && pnpm install --frozen-lockfile` がローカルで成功する
+- `pnpm-lock.yaml` が生成され、`package-lock.json` / `yarn.lock` は存在しない
+- `pnpm biome check .` が成功する (対象が空でもエラーなし)
+- 任意のコミット時に commitlint と lint-staged が動作する
+- GitHub Actions の CI ワークフローが構文エラーなく定義されている (PR 作成時に検証)
+
+## 確認コマンド
+
+```bash
+node --version                       # >= 22 系
+corepack --version
+pnpm --version                       # packageManager と一致
+pnpm install --frozen-lockfile
+pnpm biome check .
+```
+
+## 作業ログ
+
+- 2026-05-19: Issue 起票。Phase 1 インフラ整備を develop 上で開始する。

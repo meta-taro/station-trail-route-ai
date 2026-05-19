@@ -4,9 +4,11 @@
 
 ## 現在のフェーズ
 
-**Phase 1: モノレポ基盤** (未着手)
+**Phase 1: モノレポ基盤** (進行中 / 2026-05-19 着手)
 
 Phase 0 (初期セットアップ) は 2026-05-19 に完了。
+
+Phase 1 はハイブリッド戦略 D (DEC-012) に従い、インフラ整備 (workspace / Biome / hook / CI) は `develop` 直 commit、subproject scaffolding (backend / frontend / edge) は `feature/*` ブランチ → PR で進める。インフラ整備は Issue 003 で管理。
 
 ## 完了
 
@@ -23,6 +25,19 @@ Phase 0 (初期セットアップ) は 2026-05-19 に完了。
 - [x] .gitattributes
 - [x] README.md
 - [x] docs/architecture.md
+
+## 進行中
+
+### Phase 1: モノレポ基盤 (進行中 2026-05-19 〜)
+
+- [ ] Issue 003: インフラ整備 (`develop` 直 commit)
+  - [ ] pnpm workspace + corepack 固定
+  - [ ] Biome 導入
+  - [ ] husky + lint-staged + commitlint
+  - [ ] GitHub Actions 最小 CI
+- [ ] backend scaffolding (`feature/backend-skeleton` → PR)
+- [ ] frontend scaffolding (`feature/frontend-skeleton` → PR)
+- [ ] edge scaffolding (`feature/edge-skeleton` → PR)
 
 ## 次に行うこと (Phase 1: モノレポ基盤)
 
