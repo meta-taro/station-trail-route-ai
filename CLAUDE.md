@@ -14,7 +14,7 @@ AI エージェント (Claude Code) によるこのリポジトリでの作業�
 
 - Node.js: **pnpm のみ**。npm / yarn を使用しない。`package-lock.json` / `yarn.lock` を生成しない。
 - `package.json` には `"packageManager": "pnpm@<version>"` を明示し、corepack 経由でバージョン固定する。
-- Python: パッケージマネージャは未確定。決定時に本セクションを更新する。
+- Python: **uv (Astral) のみ** (DEC-013)。pip 単体 / poetry / pdm / rye を使用しない。依存追加は `uv add`、実行は `uv run`、CI は `uv sync --frozen` を使う。
 
 ## Development Flow
 
@@ -50,28 +50,37 @@ AI エージェント (Claude Code) によるこのリポジトリでの作業�
 
 ## Required Checks
 
-各サブプロジェクトの検証コマンドは作成時にここへ追記する。現時点ではコードが存在しないため未定義。
+採用ツールは確定済み (DEC-013, DEC-015〜017)。実際のコマンドは各サブプロジェクト作成時にここへ確定値を追記する。
 
-想定 (Next.js / TypeScript):
+| サブプロジェクト | lint / format | typecheck | test | パッケージ管理 |
+| --- | --- | --- | --- | --- |
+| frontend (Next.js) | Biome | tsc --noEmit | Vitest + React Testing Library + Playwright | pnpm |
+| edge (Hono) | Biome | tsc --noEmit | Vitest | pnpm |
+| backend (FastAPI) | Ruff | mypy | pytest | uv |
+
+想定コマンド (frontend / edge):
 
 ```bash
-pnpm lint
+pnpm biome check
 pnpm typecheck
 pnpm test:run
 ```
 
-想定 (FastAPI / Python):
+想定コマンド (backend):
 
 ```bash
-ruff check .
-mypy .
-pytest
+uv run ruff check .
+uv run mypy .
+uv run pytest
 ```
 
 ## Git Rules
 
 - commit は AI が行う。フェーズ単位で小さくコミットする。
 - push は人間が行う。AI は push しない。
+- ブランチ運用は Git Flow に従う (DEC-012): `feature/* → develop → main`。`develop → main` は **必ず PR を経由** する。
+- AI は `develop` または `feature/*` で commit する。`main` への直接 commit は禁止。
+- `develop` への push は staging 環境、`main` への push (PR マージ起点) は本番環境への自動デプロイをトリガする想定。
 - commit メッセージは Conventional Commits の prefix (`feat:` / `fix:` / `refactor:` / `docs:` / `test:` / `chore:` / `perf:` / `ci:`) を使用する。prefix は英語のままにする。
 - commit メッセージの本文 (subject および body) は **日本語を優先** する。英語禁止ではないが、日本語で自然に書ける場合は日本語を選ぶ。例: `feat: ベクトル検索 API を追加`、`fix: OpenSearch スコアリングの境界条件を修正`、`docs: アーキテクチャ図を追加`。
 - commit 前に差分を確認し、対応する単体テストの作成漏れがないかを確認する。
