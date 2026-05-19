@@ -1,0 +1,65 @@
+# Node.js / pnpm
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+*.tsbuildinfo
+
+# ビルド成果物
+dist/
+build/
+out/
+.next/
+.turbo/
+.vercel/
+.wrangler/
+.output/
+.nuxt/
+storybook-static/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# テスト・カバレッジ
+coverage/
+.nyc_output/
+.coverage
+htmlcov/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# 環境変数 (秘密情報)
+# .env.example はテンプレートとして commit する
+.env
+.env.local
+.env.*.local
+.dev.vars
+
+# DB ファイル (ローカル開発時のみ生成)
+*.db
+*.sqlite
+*.sqlite3
+
+# エディタ・OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ログ
+*.log
+logs/

@@ -1,0 +1,26 @@
+# 改行コードを LF に統一する (Windows / macOS / Linux 混在環境で改行警告を出さない)
+* text=auto eol=lf
+
+# Windows 専用スクリプトは CRLF を維持する
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# バイナリファイル (差分計算と改行変換を抑止する)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.ttf binary
+*.otf binary
+*.mp4 binary
+*.mp3 binary
