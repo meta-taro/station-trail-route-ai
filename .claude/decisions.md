@@ -11,7 +11,13 @@
   - monorepo との相性
   - lockfile による依存固定
   - `packageManager` フィールドで corepack 経由のバージョン固定が可能
-- **日付**: 2026-05-19
+  - **サプライチェーン攻撃対策の組み込み機能** (主要な採用動機の一つ): `minimumReleaseAge` で公開直後パッケージを自動隔離、`onlyBuiltDependencies` で install-script 実行をホワイトリスト制御、phantom dependency の排除
+- **運用ルール (サプライチェーン対策)**:
+  - `npm` CLI コマンドは一切実行しない (`npm install` / `npm config` / `npm audit` すべて NG)。pnpm で代替する。
+  - `package.json` の `pnpm.minimumReleaseAge` は **10080 (7 日)** をデフォルトとする。npm エコシステムへの近年のサプライチェーン攻撃 (例: 2025 年の chalk/debug ハイジャック等) を踏まえ、公開直後の悪意ある版を踏まないように 24h では短いと判断。
+  - `pnpm.onlyBuiltDependencies` は空 `[]` を維持。ビルドが必要なパッケージは個別に追加する。
+  - 新規依存追加時はバージョンを厳密 pin (`^`/`~` を避ける) し、メンテナと最近の活動を確認する。
+- **日付**: 2026-05-19 (運用ルール追記 同日)
 
 ## DEC-002: OLTP メイン DB = Turso / libSQL
 

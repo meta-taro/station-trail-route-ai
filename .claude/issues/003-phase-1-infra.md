@@ -11,7 +11,7 @@ DEC-012 (Git Flow + ハイブリッド戦略 D) に従い、本 Issue で扱う�
 ### develop 直 commit (本 Issue)
 
 - [x] root `package.json` + `pnpm-workspace.yaml` + `.npmrc` を追加し、pnpm を corepack 経由で固定
-- [ ] Biome を導入 (`biome.json` + devDependency)。frontend / edge / docs 配下を対象、backend (Python) は除外
+- [x] Biome を導入 (`biome.json` + devDependency)。frontend / edge / docs 配下を対象、backend (Python) は除外
 - [ ] husky + lint-staged + commitlint を導入し、pre-commit / commit-msg hook を有効化
 - [ ] GitHub Actions の最小 CI (`.github/workflows/ci.yml`) を追加 (lint / typecheck / test の足場、各ジョブは初期は空でも可)
 
@@ -43,3 +43,5 @@ pnpm biome check .
 
 - 2026-05-19: Issue 起票。Phase 1 インフラ整備を develop 上で開始する。
 - 2026-05-19: pnpm workspace + corepack 固定を追加 (`package.json` / `pnpm-workspace.yaml` / `.npmrc` / `pnpm-lock.yaml`)。
+- 2026-05-19: ローカルの TLS エラー (Norton SSL inspection) を切り分け、`NODE_EXTRA_CA_CERTS` で解決 (リポジトリ外、ユーザー環境変数で永続化)。
+- 2026-05-19: Biome 1.9.4 を devDependency として導入。`biome.json` を追加し、`backend/` を除外設定。`pnpm.minimumReleaseAge` を 1440 → 10080 (7 日) に強化、DEC-001 に運用ルール追記。`pnpm-workspace.yaml` の `allowBuilds` で Biome の install-script を false (実行禁止) とした。

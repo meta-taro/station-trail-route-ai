@@ -8,3 +8,9 @@
 packages:
   - "frontend"
   - "edge"
+# サプライチェーン対策: 各依存ごとに install-script 実行可否を明示する。
+# DEC-001 の運用ルールに従い、デフォルトは false。動作上 build script が必須な依存だけ true にする。
+allowBuilds:
+  # Biome v1 は単一 CLI で、配布はプラットフォーム別 optional dependency (`@biomejs/cli-*`) で行われる。
+  # postinstall script は不要なので false で問題なく動作する。
+  '@biomejs/biome': false

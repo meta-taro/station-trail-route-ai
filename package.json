@@ -16,9 +16,11 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4"
+  },
   "pnpm": {
     "onlyBuiltDependencies": [],
-    "minimumReleaseAge": 1440
+    "minimumReleaseAge": 10080
   }
 }
