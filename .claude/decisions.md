@@ -82,3 +82,44 @@
 - **選定**: Hono + Cloudflare Workers
 - **理由**: 軽量、エッジ実行、Turso との親和性。
 - **日付**: 2026-05-19
+
+## DEC-011: アーキテクチャ = Hexagonal (Ports & Adapters) + DDD タクティカル
+
+- **選定**:
+  - 構造の骨格: Hexagonal Architecture (Ports & Adapters / Clean Architecture と同義)
+  - ドメイン層: DDD タクティカルパターン (Entity / Value Object / Aggregate / Repository / Domain Service)
+- **不採用**:
+  - DDD ストラテジック (Bounded Context) — 単一チーム・単一ドメインの学習リポジトリでは儀式コストに見合わない。将来規模が拡大した場合に再検討。
+  - CQRS / Event Sourcing — 同上、現フェーズでは過剰。
+- **適用範囲**: backend (FastAPI / Python) を主対象。frontend / edge への適用方針は Phase 1 で別途決定する。
+- **理由**:
+  - マルチストレージ (Turso / Redis / OpenSearch / DuckDB) を Adapter として整理でき、追加・差し替えが機械的に行える。
+  - LLM 抽象化 (DEC-007) と相性が良い (`LLMProvider` ポート + プロバイダ別 Adapter)。
+  - ドメインロジックがインフラから独立し、テスタビリティが高い (TDD と直結)。
+  - 公開ポートフォリオとして、アーキテクチャ意図の言語化に向く。
+- **ディレクトリ構造の素案 (backend/)**:
+
+  ```
+  backend/
+  ├── domain/          Entity / Value Object / Aggregate (純粋なビジネスロジック、外部依存無し)
+  ├── application/     Use Case / Application Service (ドメインを組み合わせるオーケストレーション層)
+  ├── ports/           インターフェース定義 (LLMProvider / StoreRepository / SearchPort / CachePort / ...)
+  ├── adapters/
+  │   ├── inbound/     FastAPI ルーター・リクエスト/レスポンス スキーマ
+  │   └── outbound/    Turso / Redis / OpenSearch / DuckDB / 各 LLM プロバイダ実装
+  └── tests/
+      ├── domain/      ドメイン層単体テスト (高速・モック不要)
+      ├── application/ ユースケース単体テスト (ポートを fake で差し替え)
+      └── adapters/    Adapter 結合テスト (実依存・Testcontainers 等)
+  ```
+
+- **依存方向のルール**:
+  - `domain` は外部に依存しない (pure domain)。
+  - `application` は `domain` と `ports` のみに依存する。
+  - `adapters` は `ports` を実装し、`domain` / `application` を内側として参照する。
+  - 依存は **外側 → 内側のみ**。逆方向の依存は禁止 (依存性逆転の原則)。
+- **テスト戦略**:
+  - `domain` / `application` はインフラ非依存の高速単体テスト中心 (ポートを fake / stub で差し替え)。
+  - `adapters/outbound` は Testcontainers 等で実依存に近い結合テスト。
+  - `adapters/inbound` は FastAPI TestClient による API 結合テスト。
+- **日付**: 2026-05-19
