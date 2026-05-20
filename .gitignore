@@ -63,3 +63,7 @@ Thumbs.db
 # ログ
 *.log
 logs/
+
+# Claude Code の個人別ローカル設定 (許可リスト等)。
+# `.claude/settings.json` はチーム共有用 (commit 可)。`.claude/settings.local.json` は個人別 (commit しない)。
+.claude/settings.local.json
