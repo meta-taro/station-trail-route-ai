@@ -1,0 +1,59 @@
+# 最小 CI ワークフロー。
+# Phase 1 時点では Node.js (frontend / edge) の lint のみを実行する。
+# typecheck / test は各 subproject 作成時に `pnpm -r --if-present` で順次拾われる。
+# Python (backend) 向けジョブは backend スケルトン作成後の Issue で追加する。
+
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+# サプライチェーン対策: workflow 全体の token 権限を read-only に絞る。
+# write が必要なジョブはジョブ単位で権限を上書きする (現時点では無し)。
+permissions:
+  contents: read
+
+# 同じ ref への連続 push 時は古いランを cancel して CI 時間を節約する。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-lint:
+    name: node / lint (biome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      # corepack 経由で pnpm のバージョンを package.json の packageManager に固定する。
+      - name: setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # CI では lockfile を更新させず、不整合があれば失敗させる (DEC-001 の運用ルール)。
+      - name: install
+        run: pnpm install --frozen-lockfile
+
+      - name: biome check
+        run: pnpm biome check .
+
+  # Phase 1 で subproject が揃ったら以下のジョブを追加する想定。
+  # - node-typecheck: pnpm typecheck (frontend / edge)
+  # - node-test: pnpm test (frontend / edge)
+  # - python-lint: uv run ruff check (backend)
+  # - python-typecheck: uv run mypy (backend)
+  # - python-test: uv run pytest (backend)

@@ -30,11 +30,11 @@ Phase 1 はハイブリッド戦略 D (DEC-012) に従い、インフラ整備 (
 
 ### Phase 1: モノレポ基盤 (進行中 2026-05-19 〜)
 
-- [ ] Issue 003: インフラ整備 (`develop` 直 commit)
+- [x] Issue 003: インフラ整備 (`develop` 直 commit) — 完了 2026-05-20
   - [x] pnpm workspace + corepack 固定
   - [x] Biome 導入
   - [x] husky + lint-staged + commitlint
-  - [ ] GitHub Actions 最小 CI
+  - [x] GitHub Actions 最小 CI
 - [ ] backend scaffolding (`feature/backend-skeleton` → PR)
 - [ ] frontend scaffolding (`feature/frontend-skeleton` → PR)
 - [ ] edge scaffolding (`feature/edge-skeleton` → PR)
